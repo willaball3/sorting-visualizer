@@ -1,0 +1,111 @@
+#include <raylib.h>
+#include <stdlib.h> 
+#include <time.h>
+#include <unistd.h>
+#include <stdio.h>
+
+typedef struct
+{
+	Vector2 rSize;
+	Vector2 rPos;
+	Color color;
+} Rect;
+
+void drawRects(Rect* pArray, int len)
+{
+	ClearBackground(DARKGRAY);
+
+	for (int i = 0; i < len; i++)
+	{
+		DrawRectangleV(pArray[i].rPos, pArray[i].rSize, pArray[i].color);
+	}
+}
+
+void bubbleSort(Rect* pArray, int len)
+{
+	for (int i = 1; i < len; i ++)
+	{
+		pArray[i - 1].color = RED;
+		pArray[i].color = GREEN;
+
+		drawRects(pArray, len);
+
+		if (pArray[i - 1].rSize.y > pArray[i].rSize.y)
+		{
+			Rect temp = pArray[i];
+			pArray[i] = pArray[i - 1];
+			pArray[i - 1] = temp;
+		}
+
+		printf("%f -> %f\n", pArray[i-1].rSize.y, pArray[i].rSize.y);
+
+		pArray[i - 1].color = RAYWHITE;
+		pArray[i].color = RAYWHITE;
+	}
+}
+
+int* genRandNum(int len)
+{
+	int * pRandNum = malloc(len * sizeof(int));
+
+	srand(time(NULL));
+
+	for (int i = 0; i < len; i++)
+	{
+		int r = rand() % len + 1;
+		for (int j = 0; j < i; j++)
+		{
+			if (r == pRandNum[j])
+			{
+				r = rand() % len + 1;
+				j = 0;
+			}
+		}
+		pRandNum[i] = r;
+	}
+
+	return pRandNum;
+}
+
+int main()
+{
+	int numOfNums = 5;
+	int * pRandNum = genRandNum(numOfNums);
+
+	const int windowWidth = 800;
+	const int windowHeight = 800;
+
+	InitWindow(windowWidth, windowHeight, "Sorting Visual");
+	
+	Rect rects[numOfNums];
+
+	for (int i = 0; i < numOfNums; i++)
+	{
+		Vector2 rSize = {700 / numOfNums, pRandNum[i] * windowHeight / (numOfNums * 4 / 3)};
+		Vector2 rPos = {50 + rSize.x * i, windowHeight * 5/6 - rSize.y};
+		
+		rects[i].rSize = rSize;
+		rects[i].rPos = rPos;
+		rects[i].color = RAYWHITE;
+	}
+
+
+	while (!WindowShouldClose())
+	{
+		BeginDrawing();
+
+		bubbleSort(rects, numOfNums);
+
+		// drawRects(rects, numOfNums);
+
+		sleep(1);
+
+		EndDrawing();
+	}
+
+	CloseWindow();
+
+	free(pRandNum);
+
+	return 0;
+}
